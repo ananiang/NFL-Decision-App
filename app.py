@@ -1,5 +1,6 @@
 """Streamlit app: Breaking Down NFL Decision Making."""
 import json
+from pathlib import Path
 
 import joblib
 import pandas as pd
@@ -8,18 +9,22 @@ import streamlit as st
 
 st.set_page_config(page_title="Breaking Down NFL Decision Making", layout="wide")
 
+# Find the folder that holds the data files, wherever it was uploaded
+_found = next(Path(__file__).parent.rglob("metrics.json"), None)
+DATA_DIR = _found.parent if _found else Path("data")
+
 
 @st.cache_data
 def load_data():
     """Load precomputed results created by the analysis notebooks."""
-    fourth = pd.read_csv("data/fourth_down_results.csv.gz")
+    fourth = pd.read_csv(DATA_DIR / "fourth_down_results.csv.gz")
     fourth["distance_bucket"] = pd.cut(
         fourth["ydstogo"], [0, 1, 3, 6, 10, 100],
         labels=["1", "2-3", "4-6", "7-10", "11+"])
-    teams = pd.read_csv("data/team_summary.csv")
-    heat = pd.read_csv("data/pass_rate_heatmap.csv", index_col=0)
-    coefs = pd.read_csv("data/runpass_coefficients.csv")
-    with open("data/metrics.json") as f:
+    teams = pd.read_csv(DATA_DIR / "team_summary.csv")
+    heat = pd.read_csv(DATA_DIR / "pass_rate_heatmap.csv", index_col=0)
+    coefs = pd.read_csv(DATA_DIR / "runpass_coefficients.csv")
+    with open(DATA_DIR / "metrics.json") as f:
         metrics = json.load(f)
     return fourth, teams, heat, coefs, metrics
 
@@ -27,7 +32,7 @@ def load_data():
 @st.cache_resource
 def load_model():
     """Load the trained run/pass model."""
-    return joblib.load("data/runpass_model.joblib")
+    return joblib.load(DATA_DIR / "runpass_model.joblib")
 
 
 fourth, teams, heat, coefs, m = load_data()
