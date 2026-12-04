@@ -1,0 +1,1 @@
+{"model_accuracy": 0.6978251087445627, "baseline_accuracy": 0.5715914204289786, "precision_pass": 0.6934976515706468, "recall_pass": 0.8446520415660753, "n_train": 197710, "n_test": 33335, "n_fourth": 26263, "go_rate_overall": 0.18516544187640407, "match_rate": 0.409663785553821, "clear_miss_rate": 0.0939344324715379}
